@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>DeepAI Code Snippet</title><meta name="title" content="DeepAI Code Snippet"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><style id="__livecodes_styles__"></style><script src="https://cdn.jsdelivr.net/npm/brython@3.12.4/brython.min.js"></script><script src="https://cdn.jsdelivr.net/npm/brython@3.12.4/brython_stdlib.js"></script><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body><script type="text/python">import pyautogui
+import keyboard
+import random
+import threading
+import time
+import sys
+import os
+
+# Setări
+cps_min = 15  # CPS minim
+cps_max = 25  # CPS maxim
+click_button = 'left'  # Poate fi 'left' sau 'right'
+hold_mode = True  # True dacă vrei mod de hold
+
+clicking = False
+running = True
+
+def clicker():
+    global clicking, running
+    while running:
+        if clicking:
+            cps = random.randint(cps_min, cps_max)
+            interval = 1.0 / cps
+            pyautogui.click(button=click_button)
+            time.sleep(interval)
+        else:
+            time.sleep(0.1)
+
+def toggle_clicking():
+    global clicking
+    clicking = not clicking
+    print("Clicking:", clicking)
+
+def self_destruct():
+    global running
+    print("Autodistrugere inițiată, închid și șterg fișierul...")
+    running = False
+    # Așteaptă un scurt timp pentru a permite oprirea
+    time.sleep(1)
+    # Șterge fișierul executabil
+    try:
+        # Obține calea completă a fișierului
+        filepath = sys.argv[0]
+        os.remove(filepath)
+        print("Fișierul a fost șters.")
+    except Exception as e:
+        print("Eroare la ștergere:", e)
+    sys.exit()
+
+def main():
+    # Hotkeys
+    keyboard.add_hotkey('F8', toggle_clicking)
+    # Pentru autodistrugere
+    keyboard.add_hotkey('F12', self_destruct)
+
+    if hold_mode:
+        keyboard.add_hotkey('F9', lambda: pyautogui.mouseDown(button=click_button))
+        keyboard.add_hotkey('F10', lambda: pyautogui.mouseUp(button=click_button))
+        print("Apasă F9 pentru a ține apasat click-ul, F10 pentru a elibera.")
+    print("Apasă F8 pentru a porni/oprți autoclickerul.")
+    print("Apasă F12 pentru autodistrugere și ștergere fișier.")
+    threading.Thread(target=clicker, daemon=True).start()
+    keyboard.wait()
+
+if __name__ == "__main__":
+    main()</script></body></html>
